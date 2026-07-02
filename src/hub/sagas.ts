@@ -202,7 +202,7 @@ function* handleDownloadAndRun(action: ReturnType<typeof downloadAndRun>): Gener
             (s: RootState) => s.hub.maxUserProgramSize,
         );
 
-        yield* put(mpyCompileMulti6());
+        yield* put(mpyCompileMulti6(action.fileUuid));
 
         const { didCompile, didFailToCompile } = yield* race({
             didCompile: take(mpyDidCompileMulti6),

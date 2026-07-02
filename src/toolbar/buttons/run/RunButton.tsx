@@ -22,6 +22,8 @@ const RunButton: React.FunctionComponent<RunButtonProps> = ({ id }) => {
         selectedSlot,
     } = useSelector((s) => s.hub);
     const activeFile = useSelector((s) => s.editor.activeFileUuid);
+    const focusedFile = useSelector((s) => s.explorer.focusedFileUuid);
+    const runTargetFile = focusedFile ?? activeFile;
     const keyboardShortcut = 'F5';
 
     const i18n = useI18n();
@@ -40,7 +42,7 @@ const RunButton: React.FunctionComponent<RunButtonProps> = ({ id }) => {
                     : i18n.translate('tooltip.action', { key: keyboardShortcut })
             }
             icon={icon}
-            enabled={activeFile !== null && runtime === HubRuntimeState.Idle}
+            enabled={runTargetFile !== null && runtime === HubRuntimeState.Idle}
             showProgress={runtime === HubRuntimeState.Loading}
             progress={downloadProgress === null ? undefined : downloadProgress}
             onAction={() =>
@@ -50,6 +52,7 @@ const RunButton: React.FunctionComponent<RunButtonProps> = ({ id }) => {
                         useLegacyDownload,
                         useLegacyStartUserProgram,
                         selectedSlot,
+                        runTargetFile,
                     ),
                 )
             }

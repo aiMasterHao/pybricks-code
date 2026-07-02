@@ -2,6 +2,7 @@
 // Copyright (c) 2020-2022 The Pybricks Authors
 
 import { createAction } from '../actions';
+import { UUID } from '../fileStorage';
 
 /** Action that requests that a script is compiled. */
 export const compile = createAction(
@@ -23,8 +24,9 @@ export const didFailToCompile = createAction((err: string[]) => ({
     err,
 }));
 
-export const mpyCompileMulti6 = createAction(() => ({
+export const mpyCompileMulti6 = createAction((fileUuid: UUID | null = null) => ({
     type: 'mpy.action.compileMulti6',
+    fileUuid,
 }));
 
 export const mpyDidCompileMulti6 = createAction((file: Blob) => ({

@@ -107,11 +107,9 @@ function* handleCompile(action: ReturnType<typeof compile>): Generator {
  * This includes the file currently open in the editor and any imported modules
  * that can be found in the user file system.
  */
-function* handleCompileMulti6(): Generator {
-    // REVISIT: should we be getting the active file here or have it as an
-    // action parameter?
-
-    const fileUuid = yield* select((s: RootState) => s.editor.activeFileUuid);
+function* handleCompileMulti6(action: ReturnType<typeof mpyCompileMulti6>): Generator {
+    const activeFileUuid = yield* select((s: RootState) => s.editor.activeFileUuid);
+    const fileUuid = action.fileUuid ?? activeFileUuid;
 
     if (!fileUuid) {
         // TODO: error needs to be translated
@@ -132,11 +130,21 @@ function* handleCompileMulti6(): Generator {
         (s: RootState) => s.hub.useLegacyMainModule,
     );
 
-    const mainPyContents = yield* editorGetValue();
     const mainPyPath = metadata.path ?? '__main__.py';
     const mainPyName = useLegacyMainModule
         ? '__main__'
         : mainPyPath.replace(/\.[^.]+$/, '');
+    const contents = yield* call(() => db._contents.get(mainPyPath));
+    const mainPyContents =
+        fileUuid === activeFileUuid
+            ? yield* editorGetValue()
+            : contents?.contents ?? null;
+
+    if (mainPyContents === null) {
+        // TODO: error needs to be translated
+        yield* put(mpyDidFailToCompileMulti6(['file contents not found in database']));
+        return;
+    }
 
     const pyFiles = new Map<string, FileContents>([
         [mainPyName, { path: mainPyPath, contents: mainPyContents }],

@@ -44,7 +44,30 @@ test.each([
                 legacyDownload,
                 legacyStartUserProgram,
                 0,
+                uuid(0),
             ),
         );
     },
 );
+
+test('should prefer the focused explorer file when clicked', async () => {
+    const [user, button, dispatch] = testRender(
+        <FocusScope>
+            <RunButton id="test-run-button" />
+        </FocusScope>,
+        {
+            editor: { activeFileUuid: uuid(0) },
+            explorer: { focusedFileUuid: uuid(1) },
+            hub: {
+                runtime: HubRuntimeState.Idle,
+                preferredFileFormat: FileFormat.MultiMpy6,
+            },
+        },
+    );
+
+    await act(() => user.click(button.getByRole('button', { name: 'Run' })));
+
+    expect(dispatch).toHaveBeenCalledWith(
+        downloadAndRun(FileFormat.MultiMpy6, false, false, 0, uuid(1)),
+    );
+});

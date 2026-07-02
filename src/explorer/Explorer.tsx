@@ -56,6 +56,7 @@ import {
     explorerArchiveAllFiles,
     explorerCreateNewFile,
     explorerDeleteFile,
+    explorerDidFocusFile,
     explorerDuplicateFile,
     explorerExportFile,
     explorerImportFiles,
@@ -366,6 +367,7 @@ const FileTree: React.FunctionComponent = () => {
     const [focusedItem, setFocusedItem] = useState<TreeItemIndex>();
     const files = useFileStorageMetadata();
     const liveDescriptors = useLiveDescriptors();
+    const dispatch = useDispatch();
 
     const rootItemIndex = 'root';
 
@@ -413,7 +415,6 @@ const FileTree: React.FunctionComponent = () => {
         [treeId, focusedItem],
     );
 
-    const dispatch = useDispatch();
     const i18n = useI18n();
 
     const treeRef = useRef<TreeRef>(null);
@@ -438,7 +439,12 @@ const FileTree: React.FunctionComponent = () => {
             viewState={viewState}
             liveDescriptors={liveDescriptors}
             canRename={false} // we implement our own rename handler
-            onFocusItem={(item) => setFocusedItem(item.index)}
+            onFocusItem={(item) => {
+                setFocusedItem(item.index);
+                dispatch(
+                    explorerDidFocusFile(item.isFolder ? null : (item.index as UUID)),
+                );
+            }}
             onPrimaryAction={(item) =>
                 dispatch(
                     explorerUserActivateFile(item.data.fileName, item.index as UUID),

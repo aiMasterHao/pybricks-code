@@ -3,6 +3,16 @@
 
 import { createAction } from '../actions';
 import { UUID } from '../fileStorage';
+
+/**
+ * Action that indicates the focused file in the explorer changed.
+ * @param uuid The file metadata UUID or null when no file is focused.
+ */
+export const explorerDidFocusFile = createAction((uuid: UUID | null = null) => ({
+    type: 'explorer.action.didFocusFile',
+    uuid,
+}));
+
 /**
  * Request to archive (download) all files in the store.
  */

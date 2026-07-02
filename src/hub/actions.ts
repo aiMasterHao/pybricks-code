@@ -3,6 +3,7 @@
 
 import { createAction } from '../actions';
 import { FileFormat } from '../ble-pybricks-service/protocol';
+import { UUID } from '../fileStorage';
 
 /**
  * Action that indicates the hub has sent a checksum.
@@ -20,6 +21,7 @@ export const checksum = createAction((checksum: number) => ({
  * @param useLegacyDownload Whether to use the legacy NUS download method.
  * @param useLegacyStartUserProgram Whether to use the legacy start user program method (changed in protocol v1.4.0).
  * @param slot The slot number to download the program to - only valid on hubs/firmware that support multiple slots.
+ * @param fileUuid The file to run. If null, the active editor file is used.
  */
 export const downloadAndRun = createAction(
     (
@@ -27,12 +29,14 @@ export const downloadAndRun = createAction(
         useLegacyDownload: boolean,
         useLegacyStartUserProgram: boolean,
         slot: number,
+        fileUuid: UUID | null = null,
     ) => ({
         type: 'hub.action.downloadAndRun',
         fileFormat,
         useLegacyDownload,
         useLegacyStartUserProgram,
         slot,
+        fileUuid,
     }),
 );
 
